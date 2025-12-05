@@ -544,8 +544,8 @@ Linear regression                               Number of obs     =        <span
         <h4 class="step-title">1. 模型估計結果</h4>
         <p>使用 OLS 回歸估計後的方程式如下（係數保留三位小數）：</p>
         
-        <div class="math-display math-highlight-blue">
-            $$ \widehat{\log(psoda)} = -0.794 + \mathbf{\color{blue}{0.122}} prpblck + 0.077 \log(income) $$
+       <div class="math-display math-highlight-blue">
+            $$ \widehat{\log(psoda)} = -0.794 + {\color{blue}\mathbf{0.122}} prpblck + 0.077 \log(income) $$
         </div>
         
         <p class="note-text">(樣本數 \( n = 401 \)，\( R^2 = 0.082 \))</p>
@@ -553,11 +553,11 @@ Linear regression                               Number of obs     =        <span
         <h4 class="step-title mt-30">2. 計算 psoda 的估計百分比變化</h4>
         <p>題目假設 <span class="highlight-mark">\( prpblck \) 增加 0.20</span>。由於應變數為對數形式 (\( \log \)) 而自變數為水平形式，計算公式與過程如下：</p>
         
-        <div class="math-display math-highlight-blue">
+       <div class="math-display math-highlight-blue">
             $$ \begin{aligned} 
             \% \Delta psoda &\approx 100 \cdot \hat{\beta}_2 \cdot \Delta prpblck \\
             &= 100 \cdot (0.122) \cdot (0.20) \\
-            &= \mathbf{\color{red}{2.44\%}} 
+            &= {\color{red}\mathbf{2.44\%}} 
             \end{aligned} $$
         </div>
 
