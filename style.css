@@ -206,7 +206,7 @@ h2.section-title {
 
 /* 內容框 (Boxes) */
 .box-base {
-    border-radius: 6px; padding: 18px; /* 內距微調 */
+    border-radius: 9px; padding: 18px; /* 內距微調 */
     margin-bottom: 20px; font-size: 0.95em;
     width: 100%; overflow-wrap: break-word;
 }
@@ -284,7 +284,7 @@ h2.section-title {
    5. Utility Classes & Highlights
    ========================================= */
 .highlight-data, .highlight-data-warm, .highlight-data-red {
-    font-weight: 700; padding: 0 4px; border-radius: 3px;
+    padding: 0 0px; border-radius: 3px;
     font-family: Consolas, monospace;
 }
 .highlight-data { color: var(--color-primary); background: rgba(0,86,179,0.1); }
@@ -299,7 +299,7 @@ h2.section-title {
 }
 
 .simple-conclusion {
-    background-color: #e6faeb; color: #155724;
+    background-color:#e6faeb ; color: #155724;
     padding: 15px; border-radius: 6px; margin: 15px 0;
     font-weight: 700; display: flex; align-items: center; gap: 10px;
     border-left: 4px solid #28a745;
