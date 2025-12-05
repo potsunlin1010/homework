@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>實證分析作業報告 - 第四組</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="stylesheet" href="style.css">
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true
+    },
+    svg: {
+      fontCache: 'global'
+    },
+    options: {
+      enableMenu: false
+    }
+  };
+</script>
+<script type="text/javascript" id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+</script>
+
+</head>
+<body>
+
+<div class="menu-toggle" onclick="toggleMenu()">
+    <span class="menu-icon">☰</span>
+    <span class="menu-text">題目</span>
+</div>
+
+<div class="sidebar-overlay" onclick="toggleMenu()"></div>
+
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">題目</div>
+    <a href="#q1" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">❤️</span> Q1 靜止心率</a>
+    <a href="#q2" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">🌙</span> Q2 睡眠工作</a>
+    <a href="#q3" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">🥤</span> Q3 價格歧視</a>
+    <a href="#q4" class="nav-item" onclick="toggleMenu()"><span class="nav-icon">👶</span> Q4 新生兒體重</a>
+</nav>
+
+<div class="container">
+
+    <div class="cover-section">
+        <img src="cover.png" alt="財經資料分析實證分析作業報告封面">
+    </div>
+
+    <div class="content-card" id="q1">
+        <div class="card-header">
+            <span class="q-badge">Question 1</span>
+            <h2 class="section-title"><span class="title-icon">❤️</span> 靜止心率與運動時數之關係</h2>
+        </div>
+
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            假設我們想要研究每週運動時數（E）與靜止心率（R）之間的關係。一般來說，運動量較多的人傾向於有較低的靜止心率。在完全不運動的人當中，男性的平均靜止心率低於女性。此外，每週每多運動一小時，無論男女都會降低靜止心率，但對男性而言，這種降低的幅度比女性更大。根據題幹所敘述的變數關係，請回答下列問題：
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div>請寫出你會用來估計靜止心率、性別以及每週運動時數之間關係的迴歸模型。靜止心率（R）為你的應變數。請清楚定義你模型中包含的所有變數。</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-model">模型設定</div>
+                <div class="box-base box-model">
+                    <p>根據題目說的，性別不僅會影響心跳的「起跑點」（截距），還會影響運動帶來的「效果」（斜率）。所以我們小組討論後覺得，除了基本的變數外，一定要加上<strong>交互作用項</strong>才能把這個關係抓出來。我們設計的模型如下：</p>
+                    
+                    <div class="math-display">
+                        $$ R = \beta_0 + \beta_1 E + \beta_2 G + \beta_3 (E \times G) + \epsilon $$
+                    </div>
+                    
+                    <p><strong>變數定義如下：</strong></p>
+                    <ul>
+                        <li><span class="highlight-term">R (應變數)</span>：靜止心率。這是我們想預測的目標。</li>
+                        <li><span class="highlight-term">E (自變數)</span>：每週運動時數。</li>
+                        <li><span class="highlight-term">G (虛擬變數)</span>：性別。<br>我們設定：如果是男生 <span class="highlight-data">G=1</span>；如果是女生 <span class="highlight-data">G=0</span>（把女生當作比較的基準）。<br><span class="note-text">(註：若將 G 反向編碼為 G=0 是男生，則 $\beta_2$ 的符號預期會相反。)</span></li>
+                        <li><span class="highlight-term">E &times; G (交互作用項)</span>：這是把「運動時間」跟「性別」乘在一起。<br>為什麼要加這個？因為題目說男生的運動效果跟女生不一樣，這個變數就是用來算出男生「額外」多出來的那個效果。</li>
+                         <li><span class="highlight-term">$\beta_0, \beta_1, \beta_2, \beta_3$</span>：要估計的參數。</li>
+                         <li><span class="highlight-term">$\epsilon$</span>：模型的誤差項。</li>
+                    </ul>
+                    <p class="advanced-note">補充：除了上述變數，實務上建議加入年齡、體重指數 (BMI) 等控制變數，以避免潛在的遺漏變數偏誤。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div>根據上面的描述，你預期每個迴歸係數的正負符號為何？請一一說明。</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-ans">預期說明</div>
+                <div class="box-base box-ans">
+                    <p>我們試著把男女生的方程式拆開來看，這樣比較好懂：</p>
+                    
+                    <div class="equation-compare-box">
+                        <div class="eq-row female-row">
+                            <div class="eq-badge">女生 (G=0)</div>
+                            <div class="eq-math">$ R = \beta_0 + \beta_1 E + \epsilon $</div>
+                            <div class="eq-arrow">➔</div>
+                            <div class="eq-desc">截距 = $\beta_0 ​$，斜率 = $ \beta_1 $</div>
+                        </div>
+                        <div class="eq-row male-row">
+                            <div class="eq-badge">男生 (G=1)</div>
+                            <div class="eq-math">$ R = (\beta_0 + \beta_2) + (\beta_1 + \beta_3)E + \epsilon $</div>
+                            <div class="eq-arrow">➔</div>
+                            <div class="eq-desc">截距 = $\beta_0 + ​\beta_2 $，斜率 = $ \beta_1 + \beta_3 $</div>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li>
+                            <strong>關於 $\beta_0$ (截距)：</strong> <br>
+                            $\beta_0$ 代表女性 (G=0) 且不運動 (E=0) 時的靜止心率。雖然題目沒有具體資訊，但理論上心率不可能是負數或零，所以我們預期 $\beta_0$ 為 <span class="highlight-data">正值 (+)</span>。
+                        </li>
+                        <li>
+                            <strong>我們覺得 $\beta_1 < 0$ (是負的)：</strong> <br>
+                            這是女生的運動效果。題目很清楚說「<span class="highlight-mark">運動越多心率越低</span>」，既然女生是基準，那這條線一定是往下走的，所以斜率要是負的。
+                        </li>
+                        <li>
+                            <strong>我們覺得 $\beta_2 < 0$ (是負的)：</strong> <br>
+                            這是指完全不動時 (E=0) 男女生的差別。題目提到「<span class="highlight-mark">完全不運動的人，男生心率比女生低</span>」。也就是說，男生的起點要比女生的起點還低。
+                        </li>
+                        <li>
+                            <strong>我們覺得 $\beta_3 < 0$ (是負的)：</strong> <br>
+                            這代表男生運動效果比女生強多少。題目說男生的心率下降幅度「<span class="highlight-mark">更大</span>」。因為基本斜率 $\beta_1$ 已經是負的了，要讓男生的斜率變得「<span class="highlight-mark">更負</span>」（線更陡），在數學上就代表 $\beta_3$ 也應該是負的。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>請畫出兩條迴歸線——各代表一個性別——在一個圖表中，其中 x 軸為每週運動時數（E），y 軸為靜止心率（R）。請清楚標示兩條線的「截距」與「斜率」。</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-ans">圖形繪製</div>
+                <div class="chart-box">
+                    <canvas id="chartQ1"></canvas>
+                </div>
+                <div class="box-base box-ans">
+                    <strong>圖形說明：</strong><br>
+                    上圖展示了我們模型的幾何意義：<br>
+                    <span class="text-female">● 女生 (紅線)：</span> 截距：$\beta_0$，斜率：$\beta_1$。截距較高，斜率較平緩。<br>
+                    <span class="text-male">● 男生 (藍線)：</span> 截距：$\beta_0 + \beta_2$ (因$\beta_2<0$，所以男性的截距低於女性的截距)，斜率：$\beta1 + \beta_3$ (因$\beta_3<0$ 加強了負斜率效果，因此斜率比女性更陡峭)。
+<br>
+ <div class="example-box">
+<strong>依上述，假設數值帶入：</strong><br>
+                       $\beta_0=80, \beta_1=-2, \beta_2=-5, \beta_3=-1$，則：<br>
+                        <span class="text-female">● 女生 (G=0)：</span> R = 80 - 2E <br>
+                        <span class="text-male">● 男生 (G=1)：</span> R = 75 - 3E <br>
+                        這樣可以明顯看出男生的「起點更低 (75 < 80)」且「斜率更陡 (-3 < -2)」。
+</div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-card" id="q2">
+        <div class="card-header">
+            <span class="q-badge">Question 2</span>
+            <h2 class="section-title"><span class="title-icon">🌙</span> 睡眠時間與工作時間 (SLEEP75)</h2>
+        </div>
+
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            使用 Biddle 和 Hamermesh (1990)中 SLEEP75.dta 的數據來研究每週花在睡眠和工作之間是否存在取捨，我們可以使用任一變數作為應變數，為了具體起見，估計模型如下，其中sleep 是一週晚上睡覺的總分鐘數，totwrk 是一週工作的總分鐘數。
+            <div class="math-display">$$ sleep = \beta_0 + \beta_1 totwrk + \epsilon $$</div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div>報告 sleep 和 totwrk 的平均值、中位數、標準差、最小值和最大值。您認為這些值合理嗎？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">sum sleep totwrk, d</div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+                 mins sleep at night, per wk
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         2053            755
+ 5%         2618           1485
+10%         2745           1546       Obs                 706
+25%         3015           1575       Sum of wgt.         706
+
+50%       <span class="h-num">3270.5</span>                      Mean           <span class="h-num">3266.356</span>
+                        Largest       Std. dev.      444.4134
+75%         3533           4420
+90%         3800           4545       Variance       197503.3
+95%         3967           4575       Skewness      -.4701865
+99%         4275           4695       Kurtosis       5.275748
+
+                    mins worked per week
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%            0              <span class="h-num">0</span>
+ 5%          188              0
+10%          788              0       Obs                 706
+25%         1553              0       Sum of wgt.         706
+
+50%         <span class="h-num">2288</span>                      Mean           <span class="h-num">2122.921</span>
+                        Largest       Std. dev.      947.4701
+75%         2693           4805
+90%         3173           5020       Variance       897699.6
+95%         3518           5043       Skewness      -.2567014
+99%         4075           <span class="h-num">6415</span>       Kurtosis       3.554322
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li><strong>Sleep (每週睡眠)：</strong> 我們看了一下平均值，大概是 <span class="highlight-data">3,266</span> 分鐘，換算下來每天睡 7.77 小時。這跟一般人的作息蠻像的，中位數 <span class="highlight-data">3,270.5</span> 分。兩者相當接近，但平均數略小於中位數，且 Skewness 為 -0.47，顯示分佈呈現<span class="highlight-mark">輕微負偏</span>。</li>
+<div class="simple-conclusion">
+    <span>💡</span>
+    <span>結論：睡眠的平均值和中位數看起來合理。</span>
+</div>
+                        <li><strong>Totwrk (每週工作)：</strong> 平均 <span class="highlight-data">2,123</span> 分鐘，換算每週工作約 35.4 小時，很接近一般全職工作的時數。每週工作時數最小值為 <span class="highlight-data">0</span> 分鐘，代表有部分人完全不工作，而中位數 <span class="highlight-data">2,288</span> 分鐘大於平均數，顯示資料有 <span class="highlight-mark">左偏</span> 現象 (因被較低工時拉低了平均)，最大值為 <span class="highlight-data">6,415</span> 分鐘，換算每週工作約 106.9 小時，應該是一個非常極端的工作時數，但仍然是有可能的。</li>
+<div class="simple-conclusion">
+    <span>💡</span>
+    <span>結論：這些工作時數的值看起來合理。</span>
+</div>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div>執行 reg sleep totwrk,r，報告您的迴歸結果包含觀測值和R<sup>2</sup>。方程式中的截距(cons)意味著什麼？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">reg sleep totwrk, r</div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+Linear regression                               Number of obs     =        <span class="h-num">706</span>
+                                                F(1, 704)         =      65.69
+                                                Prob > F          =     0.0000
+                                                R-squared         =     <span class="h-num">0.1033</span>
+                                                Root MSE          =     421.14
+
+------------------------------------------------------------------------------
+             |               Robust
+       sleep | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      totwrk |  <span class="h-num">-.1507458</span>   .0185992    <span class="h-num">-8.10</span>   0.000    -.1872623   -.1142294
+       _cons |   <span class="h-num">3586.377</span>   41.98156    85.43   0.000     3503.953    3668.801
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                
+                <div class="chart-box">
+                    <canvas id="chartQ2"></canvas>
+                </div>
+                <div class="chart-caption">
+                    圖示：Sleep vs Totwrk 散佈圖與 OLS 迴歸線 (依據真實數據繪製)
+                </div>
+
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>統計檢定：</strong> totwrk 的 t 值為 <span class="highlight-data-warm">-8.10</span> (p < 0.001)，顯示工作與睡眠<span class="highlight-mark"> 有顯著負相關</span>。
+                        </li>
+                        <li>
+                            <strong>觀測值 (Obs)：</strong> <span class="highlight-data">706</span> &nbsp;|&nbsp; 
+                            <strong>$R^2$：</strong> <span class="highlight-data-warm">0.1033</span>
+                        </li>
+                        <li>
+                            <strong>截距項 (_cons) 意味著什麼？</strong> $\beta_0$截距約為 <span class="highlight-data">3,586.4</span>。
+<br>
+代表當自變數 totwrk 為 0 時，應變數 sleep 的預測值，意思就是如果一個人「完全不用工作」(totwrk=0)，理論上他一週會睡 <span class="highlight-data">3,586</span> 分鐘（大概每天睡 8.5 小時）。
+                        </li>
+                        <li>
+                            <strong>樣本外的限制：</strong> 這屬於 <span class="highlight-mark">模型外推</span> 的問題。因為樣本中幾乎沒有 totwrk=0 的觀察值，所以這個預測值的可信度較低，不宜過度解釋。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>如果 totwrk 增加2小時(120分鐘)，睡眠預計會減少多少？您認為這影響很大嗎？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-ans">計算與解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li><strong>算一下：</strong> totwrk 的係數是 <span class="highlight-data">-0.151</span>。如果工作多 2 小時（120 分鐘）：<br>
+                            $$ \Delta sleep = -0.1507 \times 120 \approx -18.09 \text{ mins} $$
+                            <span class="highlight-data-warm">結果：減少 18.09 分鐘</span>
+                        </li>
+                        <li><strong>我們的想法：</strong> 每個禮拜多工作 2 小時，結果睡眠才少 18 分鐘，<span class="highlight-mark">我們認為這個影響非常小</span>，這代表人們在增加工作時間時，並不會不成比例地犧牲睡眠時間。</li>
+                        <li><strong>比例補充：</strong> 18 分鐘佔一週平均睡眠 (3,266 分鐘) <span class="highlight-mark">約 0.55%</span>，這麼小的佔比也再次驗證了影響極微的結論。</li>
+                        <li><strong>$R^2$ 的解釋：</strong> $R^2=0.1033$ 表示工作時間只能解釋睡眠時間變異的 10.33%，這意味著還有很多其他重要因素（如通勤時間、家庭責任、個人習慣等）影響睡眠，這也解釋了為什麼單一變數的邊際效應看起來不大。</li>
+			<li><strong>政策意涵：</strong> 這暗示單純限制工作時數上限，對於增加勞工睡眠時間的邊際效益可能有限，政策制定需考量其他社會因素。</li>
+      </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-card" id="q3">
+        <div class="card-header">
+            <span class="q-badge">Question 3</span>
+            <h2 class="section-title"><span class="title-icon">🥤</span> 快餐店價格歧視研究 (DISCRIM)</h2>
+        </div>
+
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            使用 DISCRIM.DTA 中的資料來回答以下問題。這些是 New Jersey 和 Pennsylvania 快餐店各項商品價格的郵遞區號級別數據，以及該郵遞區號人口的特徵，研究的目的是想看在黑人人口較集中的地區，快餐店是否收取更高的價格。
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div>報告樣本中 prpblck 和 income的平均值及標準差。prpblck 和 income 的測量單位是什麼？</div>
+            </div>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">sum prpblck income</div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+    Variable |        Obs        Mean    Std. dev.        Min        Max
+-------------+---------------------------------------------------------
+     prpblck |        409    <span class="h-num">.1134864</span>    <span class="h-num">.1824165</span>          0    <span class="h-num">.9816579</span>
+      income |        409    <span class="h-num">47053.78</span	>    13179.29      15919      136529
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li><strong>統計數據：</strong> Prpblck 平均是 0.113，但標準差達 0.182，顯示不同地區的黑人比例<span class="highlight-mark"> 變異很大</span>，可能存在種族居住隔離現象。</li>
+                        <li><strong>單位是什麼：</strong> prpblck 是一個「比例」(0到1之間的小數)；income 就是「美金」。</li>
+                    </ul>
+
+<div class="example-box margin-top-15">
+    <strong>🔍 判斷單位的依據：</strong>
+    <ul class="list-tight">
+        <li class="margin-bottom-8">
+            <span class="highlight-term">prpblck (比例)</span>：
+            觀察最大值 (Max) 為 <span class="highlight-data">0.98</span>。若是「百分比」通常會記錄為 98；因為數值全部分布在 0 到 1 之間，故推斷為「比例 」。
+        </li>
+        <li>
+            <span class="highlight-term">income (美金)</span>：
+            觀察平均值 (Mean) 為 <span class="highlight-data">47,053</span>。若是「千元」單位，數值應約為 47。以經濟常識判斷，4.7 萬符合美國家庭年收入水準，故單位為「元 」。
+        </li>
+    </ul>
+</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div>考慮一個模型如下，根據黑人人口比例和收入中位數來解釋蘇打水的價格(psoda)，透過 OLS 對這個模型進行估計，並報告結果，包括樣本大小和R<sup>2</sup>。解釋 prpblck 上的係數。您認為這在經濟意義上大嗎？</div>
+                </div>
+
+                <div class="math-display">$$ psoda = \beta_0 + \beta_1 prpblck + \beta_2 income + \epsilon $$</div> 
+	<br>
+            <div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">reg psoda prpblck income</div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+      Source |       SS           df       MS      Number of obs   =       <span class="h-num">401</span>
+-------------+----------------------------------   F(2, 398)       =     13.66
+       Model |  .202552215         2  .101276107   Prob > F        =    0.0000
+    Residual |  2.95146493       398  .007415741   R-squared       =    <span class="h-num">0.0642</span>
+-------------+----------------------------------   Adj R-squared   =    0.0595
+       Total |  3.15401715       400  .007885043   Root MSE        =    .08611
+
+------------------------------------------------------------------------------
+       psoda | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     prpblck |   <span class="h-num">.1149882</span>   .0260006     4.42   0.000      .0638724   .1661039
+      income |   <span class="h-num">1.60e-06</span>   3.62e-07     <span class="h-num">4.43</span>   0.000      8.91e-07   2.31e-06
+       _cons |   <span class="h-num">.9563196</span>    .018992    50.35   0.000      .9189824   .9936568
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀</div>
+                
+                <div class="chart-box">
+                    <canvas id="chartQ3"></canvas>
+                </div>
+                <div class="chart-caption">
+                    圖示：黑人人口比例越高，蘇打水價格呈現上升趨勢 (依據真實數據繪製)
+                </div>
+
+<div class="box-base box-ans">
+    <p><strong>估計結果方程式：</strong></p>
+    <div class="math-display">
+        $$ \widehat{psoda} = 0.956 + 0.115 \cdot prpblck + 0.0000016 \cdot income $$
+    </div>
+
+    <ul>
+        <li>
+            <strong>統計量觀察 (Obs & R²)：</strong> 
+            <br>樣本數為 <span class="highlight-data">401</span>，相較於敘述統計的 409 筆，顯示有 8 筆資料因缺失值被排除。
+            <br>$R^2$ 為 <span class="highlight-data-warm">0.0642</span>，表示模型解釋力較低（僅約 6.4%），顯示蘇打水價格大部分的變異是由其他未觀察到的因素（如店租、競爭程度）所決定。
+        </li>
+
+        <li>
+            <strong>係數解讀 (income)：</strong>
+            <br>收入係數看似極小 ($1.60 \times 10^{-6}$)，這是因為單位為「美元」所致（分母很大）。其 $t$ 值為 4.43，顯示收入對價格其實有顯著的正向影響。
+        </li>
+
+        <li>
+            <strong>核心係數 (prpblck) 與經濟意義：</strong> 
+            <br>prpblck 的係數是 <span class="highlight-data-warm">0.115</span> (P值很小，顯著)。
+            <br>意思是若其他條件不變，黑人比例每增加 1 (即 100%)，價格平均增加 0.115 美元。
+            <br><strong>更實務的解釋：</strong> 若黑人比例增加 10 個百分點 (0.1)，預期價格約增加 <span class="highlight-data">0.0115 美元</span>。
+            <br><br>
+            <span class="highlight-mark">這在經濟意義上大嗎？</span>
+            <br>一杯蘇打水均價才 0.96 美元，若全為黑人社區則價格高出約 <span class="highlight-data-warm">12%</span>。
+            此外，這種價格差異是在「相同商品（連鎖店標準品）、無品質差異」的情況下發生，<span class="highlight-mark">在工業組織文獻中，超過 10% 的差異通常被視為顯著的證據</span>，這支持了價格歧視存在的假說。
+             <span class="advanced-note">政策含義：這可能支持對特定區域加強反歧視法的執行或市場調查。</span>
+        </li>
+    </ul>
+</div>
+            </div>
+        </div>
+
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>將(b)小題的估計值與對 prpblck 進行 psoda 的簡單迴歸估計值進行比較。當您控制收入時，歧視效果是更大還是更小？</div>
+            </div>
+
+
+<div class="answer-container">
+                <div class="pill-label pill-cmd">STATA 指令</div>
+                <div class="box-base box-cmd">reg psoda prpblck</div>
+
+                <div class="pill-label pill-out">執行結果</div>
+                <div class="box-base box-out">
+<pre>
+      Source |       SS           df       MS      Number of obs   =       401
+-------------+----------------------------------   F(1, 399)       =      7.34
+       Model |  .057010466         1  .057010466   Prob > F        =    0.0070
+    Residual |  3.09700668       399  .007761922   R-squared       =    0.0181
+-------------+----------------------------------   Adj R-squared   =    0.0156
+       Total |  3.15401715       400  .007885043   Root MSE        =     .0881
+
+------------------------------------------------------------------------------
+       psoda | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     prpblck |   <span class="h-num">.0649269</span	>    .023957     2.71   0.007     .0178292    .1120245
+       _cons |   1.037399   .0051905   199.87   0.000     1.027195    1.047603
+------------------------------------------------------------------------------
+</pre>
+                </div>
+
+                <div class="pill-label pill-ans">結果解讀與比較</div>
+                <div class="box-base box-ans">
+                    <ul>
+                        <li>
+                            <strong>簡單迴歸估計值：</strong> <br>
+                            只考慮 prpblck 時，係數 $\hat{\beta}_{prpblck}$ 為 <span class="highlight-data">0.0649</span>。
+                        </li>
+                        <li>
+                            <strong>比較 (b) 小題（加入 income 控制）：</strong> <br>
+                            	，prpblck 的係數為 <span class="highlight-data-warm">0.1150</span>。
+                        </li>
+                    </ul>
+                    
+                    <div class="comparison-container">
+                        <div class="comparison-box">
+                            <div class="comparison-label">簡單回歸 (未控制)</div>
+                            <div class="comparison-value">0.065</div>
+                        </div>
+                        <div class="comparison-box comparison-box-red">
+                            <div class="comparison-label-red">多元回歸 (控制收入)</div>
+                            <div class="comparison-value-red">0.115</div>
+
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li style="margin-top: 20px;">
+                            <strong>結論：</strong> <br>
+                            <span class="highlight-mark">當控制收入時，歧視效果變得更大</span> (0.115 > 0.065)。
+                        </li>
+                        <li>
+                            <strong>經濟意涵：</strong> <br>
+                            這暗示了 prpblck 與 income 之間可能存在負相關（黑人比例高的地區收入通常較低），且 income 對價格有正向影響（有錢的地方東西賣比較貴）。
+                            <br>
+                            若不控制收入，低收入的特徵會「拉低」蘇打水價格，從而掩蓋了部分因為種族集中而導致的價格上漲（歧視效果）。一旦我們固定住收入水準，真實且較大的歧視效果就顯現出來了。
+                        </li>
+                    </ul>
+                    <div class="simple-conclusion">
+                        <span>💡</span>
+                        <span>發現：忽略收入變數會「低估」價格歧視的程度。</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">d)</span>
+                <div>對於收入具有恆定價格彈性的模型可能更為合適。報告該模型的估計結果如下。如果 prpblck 增加0.20(20個百分點)，psoda的估計百分比變化是多少？</div>
+            </div>
+<div class="math-display">
+    $$ \log(psoda) = \beta_1 + \beta_2 prpblck + \beta_3 \log(income) + \epsilon $$
+</div>
+
+<div class="answer-container">
+    
+    <div class="pill-label pill-ans">計算與解讀</div>
+    <div class="box-base box-ans box-tight">
+        <h4 class="step-title">1. 模型估計結果</h4>
+        <p>使用 OLS 回歸估計後的方程式如下（係數保留三位小數）：</p>
+        
+        <div class="math-display math-highlight-blue">
+            $$ \widehat{\log(psoda)} = -0.794 + \mathbf{\color{blue}{0.122}} prpblck + 0.077 \log(income) $$
+        </div>
+        
+        <p class="note-text">(樣本數 \( n = 401 \)，\( R^2 = 0.082 \))</p>
+
+        <h4 class="step-title mt-30">2. 計算 psoda 的估計百分比變化</h4>
+        <p>題目假設 <span class="highlight-mark">\( prpblck \) 增加 0.20</span>。由於應變數為對數形式 (\( \log \)) 而自變數為水平形式，計算公式與過程如下：</p>
+        
+        <div class="math-display math-highlight-blue">
+            $$ \begin{aligned} 
+            \% \Delta psoda &\approx 100 \cdot \hat{\beta}_2 \cdot \Delta prpblck \\
+            &= 100 \cdot (0.122) \cdot (0.20) \\
+            &= \mathbf{\color{red}{2.44\%}} 
+            \end{aligned} $$
+        </div>
+
+        <div class="simple-conclusion mt-25">
+            <span>💡</span>
+            <span>結論：如果 \( prpblck \) 增加 0.20（20個百分點），模型估計 \( psoda \) 的價格將會增加約 <span class="highlight-data-red text-lg">2.44%</span>。</span>
+        </div>
+    </div>
+
+</div> 
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">e)</span>
+                <div>現在將變數prppov 加入(d)小題的迴歸中。prpblck 的斜率估計會發生什麼變化？</div>
+            </div>
+	    <div class="answer-container">
+    
+    <div class="pill-label pill-cmd">STATA 指令</div>
+    <div class="box-base box-cmd">
+        reg lpsoda prpblck lincome prppov
+    </div>
+
+    <div class="pill-label pill-out">執行結果</div>
+    <div class="box-base box-out">
+<pre>
+      Source |       SS       df       MS              Number of obs =     401
+-------------+------------------------------           F(  3,   397) =   12.60
+       Model |  .250340622     3  .083446874           Prob > F      =  0.0000
+    Residual |  2.62840943   397  .006620679           R-squared     =  0.0870
+-------------+------------------------------           Adj R-squared =  0.0801
+       Total |  2.87875005   400  .007196875           Root MSE      =  .08137
+
+------------------------------------------------------------------------------
+      lpsoda | Coef.    Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+     prpblck | <span class="highlight-data-warm">.0728072</span>   .0306756     2.37   0.018     .0125003    .1331141
+     lincome |   .1369553   .0267554     5.12   0.000     .0843552    .1895553
+      prppov |     .38036   .1327903     2.86   0.004     .1192999    .6414201
+       _cons |  -1.463333   .2937111    -4.98   0.000    -2.040756   -.8859092
+------------------------------------------------------------------------------
+</pre>
+    </div>
+
+    <div class="pill-label pill-ans">結果分析與判斷</div>
+    <div class="box-base box-ans">
+        <p><strong>結果分析：</strong></p>
+        <p>加入貧窮比例變數 (prppov) 後，估計方程式如下：</p>
+        
+        <div class="math-display">
+            $$ \widehat{\log(psoda)} = -1.463 + 0.073 prpblck + 0.137 \log(income) + 0.380 prppov $$
+        </div>
+
+        <p><strong>係數變化比較：</strong></p>
+        <div class="compare-grid">
+            <div class="compare-card-default">
+                (d) 原模型係數：<strong>0.122</strong>
+            </div>
+            <div class="compare-card-red">
+                (e) 新模型係數：<strong>0.073</strong>
+            </div>
+        </div>
+
+        <p><strong>結論：</strong></p>
+        <p>
+            加入貧窮變數後，prpblck 的係數<span class="highlight-mark">大幅下降</span>（從 0.122 降至 0.073）。這證實了原模型存在<strong>「遺漏變數偏誤」</strong>。
+        </p>
+        <p>由於種族 (prpblck) 與貧窮 (prppov) 高度相關，且貧窮對價格有正向影響，未控制貧窮變數時，種族變數「吸收」了部分貧窮的影響力，導致係數被高估了。
+        </p>
+    </div>
+
+</div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">f)</span>
+                <div>找出log(incpme)和prppov 之間的相關性。大致符合您的期待嗎？</div>
+            </div>
+ <div class="answer-container">
+
+    <div class="pill-label pill-cmd">STATA 指令</div>
+    <div class="box-base box-cmd">
+        corr lincome prppov
+    </div>
+
+    <div class="pill-label pill-out">執行結果</div>
+    <div class="box-base box-out">
+<pre>
+(obs=409)
+
+             |  lincome   prppov
+-------------+------------------
+     lincome |   1.0000
+      prppov | <span class="highlight-data-red">-0.8385</span>   1.0000
+</pre>
+    </div>
+
+    <div class="pill-label pill-ans">結果分析與判斷</div>
+    
+    <div class="chart-box height-300 mb-20">
+        <canvas id="chartQ3f"></canvas>
+    </div>
+    <div class="chart-caption">
+        圖示：log(income) 與 prppov 呈現強烈的負相關趨勢
+    </div>
+
+    <div class="box-base box-ans">
+        <p><strong>結果分析：</strong></p>
+        <p><code>log(income)</code> 與 <code>prppov</code> 之間的相關係數為 <span class="highlight-data-red text-lg">-0.8385</span>。</p>
+
+        <p><strong>結論：</strong></p>
+        <p>這個結果<strong>符合預期</strong>。原因如下：</p>
+        <ul>
+            <li><strong>負相關：</strong> 係數為負值，表示兩者變動方向相反。</li>
+            <li><strong>高度相關：</strong> 絕對值 0.8385 相當高，顯示「收入較高」的地區，其「貧窮比例」傾向顯著較低。這在經濟直覺上是非常合理的，因為高所得社區通常貧窮戶較少。</li>
+        </ul>
+    </div>
+
+</div>
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">g)</span>
+                <div>評價以下陳述：“因為log(incpme)和prppov 高度相關，所以沒有必要將它們放入同一迴歸中。”</div>
+            </div>
+            <div class="answer-container">
+
+    <div class="pill-label pill-concept">觀念評價</div>
+    <div class="box-base box-concept">
+        <p class="verdict-false"><strong>評價：這個陳述是錯誤的 (False)。</strong></p>
+        
+        <p>儘管 <code>log(income)</code> 和 <code>prppov</code> 高度相關（相關係數約 -0.84），我們仍然應該將它們同時放入回歸模型中。原因如下：</p>
+        
+        <ol class="reasoning-list">
+            <li class="reasoning-item">
+                <strong>避免遺漏變數偏誤：</strong>
+                <br>我們在 (e) 小題中觀察到，當加入 <code>prppov</code> 後，<code>prpblck</code> 的係數發生了顯著變化（從 0.122 降至 0.073）。這證明 <code>prppov</code> 是一個關鍵的控制變數。如果將其移除，會導致其他變數的估計結果產生偏誤，無法得到正確的因果推論。
+            </li>
+            
+            <li class="reasoning-item">
+                <strong>區分個別影響：</strong>
+                <br>多元回歸的目的在於「其他條件不變下」，估計個別變數的淨影響。我們希望能區分「收入」與「貧窮」對價格的獨立影響。例如：想知道「在貧窮比例相同的情況下，收入增加對價格的影響」。只有同時放入兩者，才能達到此控制效果。
+            </li>
+            
+            <li class="reasoning-item">
+                <strong>多重共線性並非移除變數的理由：</strong>
+                <br>高度相關確實會導致「多重共線性」，使標準誤變大，估計較不精確。然而，只要兩者並非「完全共線性」，且係數在統計上仍顯著（本題中兩者的 t 值絕對值皆 > 2，p < 0.05），就沒有理由將其移除。
+            </li>
+        </ol>
+    </div>
+
+</div>
+        </div>
+    </div>
+
+    <div class="content-card" id="q4">
+        <div class="card-header">
+            <span class="q-badge">Question 4</span>
+            <h2 class="section-title"><span class="title-icon">👶</span> 新生兒體重研究 (BWGHT2)</h2>
+        </div>
+        
+        <div class="scenario-block">
+            <span class="label-tag">題目情境</span>
+            使用bwght2.dta 的資料。此資料包含1,832 名新生兒的出生結果、母親/父親特徵和產前行為（就診、吸煙、飲酒）的信息。
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">a)</span>
+                <div class="sub-q-container">
+                    <div>對npvis（產前檢查次數）進行bwght（出生體重，以克為單位）的迴歸。</div>
+                    <div class="sub-q-list">
+                        <div class="sub-q-item"><span class="sub-q-label">i.</span> 解釋常數項的估計。常數項在這裡有意義嗎？</div>
+                        <div class="sub-q-item"><span class="sub-q-label">ii.</span> 解釋npvis 的斜率估計。</div>
+                    </div>
+                </div>
+            </div>
+          <div class="answer-container">
+
+    <div class="pill-label pill-cmd">STATA 指令</div>
+    <div class="box-base box-cmd">
+        reg bwght npvis
+    </div>
+
+    <div class="pill-label pill-out">執行結果</div>
+    <div class="box-base box-out">
+<pre>
+      Source |       SS       df       MS              Number of obs =     1,560
+-------------+------------------------------           F(  1, 1558) =    17.69
+       Model |  5952947.43     1  5952947.43           Prob > F      =    0.0000
+    Residual |   524374675 1,558  336569.111           R-squared     =    0.0112
+-------------+------------------------------           Adj R-squared =    0.0106
+       Total |   530327623 1,559  340171.663           Root MSE      =    580.15
+
+------------------------------------------------------------------------------
+       bwght | Coef.    Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+       npvis |  <span class="highlight-data-warm">16.5996</span>   3.947015     4.21   0.000      8.857581    24.34163
+       _cons | <span class="highlight-data-warm">3219.701</span>   48.24523    66.74   0.000      3125.068    3314.333
+------------------------------------------------------------------------------
+</pre>
+    </div>
+
+    <div class="pill-label pill-ans">結果解讀</div>
+    <div class="box-base box-ans">
+        <p><strong>估計方程式：</strong></p>
+        <div class="math-display">
+            $$ \widehat{bwght} = 3219.70 + 16.60 \cdot npvis $$
+        </div>
+        <p class="note-text">(樣本數 \( n = 1,560 \)，\( R^2 = 0.0112 \))</p>
+
+        <hr class="separator-dashed">
+
+        <h4 class="step-title">i. 解釋常數項的估計。常數項在這裡有意義嗎？</h4>
+        <ul>
+            <li><strong>數值解釋：</strong> 常數項估計值為 <span class="highlight-data-warm">3219.7</span>。這代表當 <code>npvis = 0</code>（即產前檢查次數為 0）時，新生兒的預期出生體重約為 3,219.7 克。</li>
+            <li><strong>是否有意義：</strong> <strong>是的，常數項在這裡是有意義的。</strong> 因為在現實情況中，確實可能有孕婦完全沒有進行產前檢查（npvis = 0），而她們生下的嬰兒體重在 3,200 克左右也是符合生物學常理的（約 3.2 公斤）。這與某些變數為 0 卻無意義的情況（如身高為 0）不同。</li>
+        </ul>
+
+        <h4 class="step-title mt-30">ii. 解釋 npvis 的斜率估計。</h4>
+        <ul>
+            <li><strong>數值解釋：</strong> <code>npvis</code> 的係數估計值為 <span class="highlight-data-warm">16.60</span>。</li>
+            <li><strong>經濟/統計意義：</strong> 這表示在平均水準上，孕婦<strong>每增加 1 次</strong>產前檢查，新生兒的出生體重估計會<strong>增加約 16.6 克</strong>。此係數在統計上是顯著異於零的（t = 4.21, p < 0.000）。</li>
+        </ul>
+    </div>
+
+</div>
+
+
+
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">b)</span>
+                <div class="sub-q-container">
+                    <div>對npvis（產前檢查次數）和npvissq 進行lbwght（出生體重的對數）的迴歸。</div>
+                    <div class="sub-q-list">
+                        <div class="sub-q-item"><span class="sub-q-label">i.</span> 為什麼要使用lbwght（出生體重的對數）而不是bwght（出生體重，以克為單位）？</div>
+                        <div class="sub-q-item"><span class="sub-q-label">ii.</span> 根據您的估計，如果母親已經進行了10 次產前檢查，那麼再進行1 次產前檢查的偏效應是多少？</div>
+                        <div class="sub-q-item"><span class="sub-q-label">iii.</span> 根據您的估計，使lbwght 最大化的產前檢查次數估計約為22次，樣本中有多少女性至少進行過22 次產前檢查？</div>
+                        <div class="sub-q-item"><span class="sub-q-label">iv.</span> 在22 次產前檢查後，新生兒出生體重實際上預期會下降，這有意義嗎？請解釋。</div>
+                    </div>
+                </div>
+            </div>
+            
+<div class="answer-container">
+
+    <div class="pill-label pill-cmd">STATA 指令</div>
+    <div class="box-base box-cmd">
+        reg lbwght npvis npvissq<br>
+        count if npvis >= 22
+    </div>
+
+    <div class="pill-label pill-out">執行結果</div>
+    <div class="box-base box-out">
+<pre>
+      Source |       SS       df       MS              Number of obs =     1,560
+-------------+------------------------------           F(  2, 1557) =    15.36
+       Model |  1.27960532     2  .63980266            Prob > F      =    0.0000
+    Residual |  64.8722347 1,557 .041664891            R-squared     =    0.0193
+-------------+------------------------------           Adj R-squared =    0.0181
+       Total |    66.15184 1,559 .042432226            Root MSE      =    .20412
+
+------------------------------------------------------------------------------
+      lbwght | Coef.    Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+       npvis | <span class="highlight-data-warm">.0166942</span>   .0038778     4.31   0.000      .009088    .0243004
+     npvissq | <span class="highlight-data-warm">-.0003467</span>   .0001252    -2.77   0.006    -.0005923   -.0001012
+       _cons |  7.974751    .02895   275.47   0.000      7.917966    8.031536
+------------------------------------------------------------------------------
+
+. count if npvis >= 22
+   <span class="highlight-data-red text-lg">83</span>
+</pre>
+    </div>
+
+    <div class="pill-label pill-ans">結果解讀</div>
+    
+    <div class="chart-box">
+        <canvas id="chartQ4"></canvas>
+    </div>
+    <div class="chart-caption">
+        圖示：產檢次數與體重的非線性關係 (倒U型曲線)
+    </div>
+
+    <div class="box-base box-ans">
+        <p><strong>估計方程式：</strong></p>
+        <div class="math-display">
+            $$ \widehat{\log(bwght)} = 7.975 + 0.0167 \cdot npvis - 0.00035 \cdot npvis^2 $$
+        </div>
+
+        <hr class="separator-dashed">
+
+        <h4 class="step-title">i. 為什麼要使用 lbwght（對數）而不是 bwght？</h4>
+        <ul>
+            <li><strong>百分比解釋：</strong> 使用對數形式可以讓我們將係數解釋為「百分比變化」，這在衡量如出生體重等變數時通常比絕對數值更有意義。</li>
+            <li><strong>分配特性：</strong> 出生體重等變數通常呈現右偏分配，取對數後通常能使資料更接近常態分配，並減緩異質變異數的問題。</li>
+        </ul>
+
+        <h4 class="step-title mt-30">ii. 母親已進行 10 次產前檢查，再多進行 1 次的偏效應是多少？</h4>
+        <ul>
+            <li>偏效應公式為對 \( npvis \) 微分：
+                <div class="math-display math-padding">$$ \frac{\partial \log(bwght)}{\partial npvis} = \beta_1 + 2\beta_2 \cdot npvis $$</div>
+            </li>
+            <li>代入估計係數與 \( npvis = 10 \)：
+                <div class="math-display math-padding">$$ 0.0167 + 2(-0.00035) \cdot (10) = 0.0167 - 0.0070 = \mathbf{0.0097} $$</div>
+            </li>
+            <li><strong>結論：</strong> 偏效應約為 <span class="highlight-data-warm">0.0097</span>。換句話說，在進行了 10 次檢查的基礎上，再增加一次檢查，預計出生體重會增加約 <strong>0.97% (近 1%)</strong>。</li>
+        </ul>
+
+        <h4 class="step-title mt-30">iii. 使 lbwght 最大化的產前檢查次數與樣本數統計：</h4>
+        <ul>
+            <li><strong>最大化點計算：</strong> 令一階導數為 0 求解 \( npvis \)：
+                <div class="math-display math-padding">$$ npvis^* = \frac{-\hat{\beta}_1}{2\hat{\beta}_2} = \frac{-0.01669}{2(-0.000347)} \approx \mathbf{24.1} $$</div>
+                (註：雖然題目提及約為 22 次，但根據本樣本回歸係數計算出的轉折點約為 24 次。)
+            </li>
+            <li><strong>樣本統計：</strong> 根據 STATA 的 <code>count</code> 指令結果，樣本中至少進行過 22 次產前檢查的女性共有 <span class="highlight-data-red text-lg">83 位</span>。</li>
+        </ul>
+
+        <h4 class="step-title mt-30">iv. 在 22 次產前檢查後，預期出生體重下降，這有意義嗎？</h4>
+        <div class="box-success-soft">
+            <ul>
+                <li class="mb-10"><strong>統計解釋：</strong> 二次函數模型強迫曲線最終必須彎曲向下，這可能只是函數形式擬合數據的結果，而非真實的因果關係。</li>
+                <li><strong>經濟/醫學直覺：</strong> 這在因果上<strong>沒有意義</strong>（產檢本身不會導致嬰兒變輕）。
+                <br>但從相關性來看是<strong>合理的</strong>：通常需要進行極高次數產前檢查（如超過 22 次）的孕婦，往往是因為屬於<strong>高風險妊娠</strong>或有<strong>併發症</strong>。這些健康問題本身會導致嬰兒出生體重較輕。因此，這反映的是母體健康狀況的負向影響，而非產檢本身的負面效果。</li>
+            </ul>
+        </div>
+    </div>
+
+
+        </div>
+
+        <div class="qa-group">
+            <div class="question-text">
+                <span class="q-index">c)</span>
+                <div>對meduc（母親的教育程度）、mage（母親的年齡）、magesq、npvis（產前檢查次數）、npvissq、cigs（懷孕期間每天吸的香煙數量）和male（如果嬰兒是男性）進行lbwght（出生體重的對數）的迴歸。</div>
+            </div>
+            
+<div class="answer-container">
+
+    <div class="pill-label pill-cmd">STATA 指令</div>
+    <div class="box-base box-cmd">
+        reg lbwght meduc mage magesq npvis npvissq cigs male
+    </div>
+
+    <div class="pill-label pill-out">執行結果</div>
+    <div class="box-base box-out">
+<pre>
+      Source |       SS       df       MS              Number of obs =     1,456
+-------------+------------------------------           F(  7, 1448) =      5.60
+       Model |  1.55099532     7  .22157076            Prob > F      =    0.0000
+    Residual |   57.320254 1,448 .039585811            R-squared     =    0.0263
+-------------+------------------------------           Adj R-squared =    0.0216
+       Total |  58.8712493 1,455  .04046134            Root MSE      =    .19896
+
+------------------------------------------------------------------------------
+      lbwght | Coef.    Std. Err.      t    P>|t|     [95% Conf. Interval]
+-------------+----------------------------------------------------------------
+       meduc |   .0003129   .0026967     0.12   0.908    -.004977    .0056028
+        mage |   .0203103   .0103284     1.97   0.049      .00005    .0405706
+      magesq |  -.0003379   .0001726    -1.96   0.051   -.0006765    7.42e-07
+       npvis |   .0130157    .003877     3.36   0.001    .0054106    .0206208
+     npvissq |   -.000263   .0001242    -2.12   0.034   -.0005066   -.0000194
+        cigs | <span class="highlight-data-warm">-.0029485</span>   .0012089    -2.44   0.015   -.0053198   -.0005771
+        male |  <span class="highlight-data-warm">.0261076</span>   .0104666     2.49   0.013    .0055763    .0466389
+       _cons |   7.696145   .1522493    50.55   0.000    7.397492    7.994798
+------------------------------------------------------------------------------
+</pre>
+    </div>
+
+    <div class="pill-label pill-ans">結果解讀</div>
+    <div class="box-base box-ans">
+        <p><strong>估計方程式：</strong></p>
+        <div class="math-display">
+            $$ \widehat{\log(bwght)} = 7.696 - 0.003 cigs + 0.026 male + ... $$
+        </div>
+        <p class="note-text">(註：為節省篇幅，僅列出題目詢問之變數係數)</p>
+
+        <hr class="separator-dashed">
+
+        <h4 class="step-title">i. 解釋 cigs 的斜率估計：</h4>
+        <ul>
+            <li><strong>係數值：</strong> <span class="highlight-data-warm">-0.0029</span></li>
+            <li><strong>解釋：</strong> 由於應變數是取對數形式，係數乘以 100 即為百分比變化。
+                <br>
+                <div class="math-display math-padding">$$ 100 \times (-0.0029) = \mathbf{-0.29\%} $$</div>
+                這表示<strong>在其他條件不變的情況下</strong>，孕婦<strong>每天多抽一根香菸</strong>，嬰兒的出生體重預計會<strong>減少約 0.29%</strong>。
+            </li>
+            <li><strong>顯著性：</strong> 該係數在統計上是顯著的 (p-value = 0.015 < 0.05)。</li>
+        </ul>
+
+        <h4 class="step-title mt-30">ii. 解釋 male 的斜率估計：</h4	>
+        <ul>
+            <li><strong>係數值：</strong> <span class="highlight-data-warm">0.0261</span></li>
+            <li><strong>解釋：</strong> 這是一個虛擬變數，係數表示相對於基準組（女性嬰兒）的差異。
+                <br>
+                <div class="math-display math-padding">$$ 100 \times (0.0261) = \mathbf{2.61\%} $$</div>
+                這表示<strong>在其他條件不變的情況下</strong>，<strong>男性嬰兒</strong>的出生體重預計比女性嬰兒<strong>重約 2.61%</strong>。
+            </li>
+            <li><strong>顯著性：</strong> 該係數在統計上是顯著的 (p-value = 0.013 < 0.05)。</li>
+        </ul>
+    </div>
+
+</div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<button onclick="window.print()" class="print-btn">🖨️ 列印報告</button>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
