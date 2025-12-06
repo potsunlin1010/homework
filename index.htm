@@ -809,7 +809,7 @@ Linear regression                               Number of obs     =        <span
     <div class="pill-label pill-cmd">STATA 指令</div>
     <div class="box-base box-cmd">
         reg lbwght npvis npvissq<br>
-        count if npvis >= 22
+        ount if npvis >= 22 &  !missing(npvis)
     </div>
 
     <div class="pill-label pill-out">執行結果</div>
@@ -830,8 +830,8 @@ Linear regression                               Number of obs     =        <span
        _cons |  7.974751     .02895   275.47   0.000      7.917966    8.031536
 ------------------------------------------------------------------------------
 
-. count if npvis >= 22
-   <span class="highlight-data-red text-lg">83</span>
+. ount if npvis >= 22 &  !missing(npvis)
+   <span class="highlight-data-red text-lg">19</span>
 </pre>
     </div>
 
